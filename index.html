@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#1b0c18" />
+  <title>Noche Picante · Aurora + Ioseba</title>
+  <style>
+    :root{
+      --bg:#1b0c18;--bg2:#38142d;--card:rgba(255,255,255,.10);--text:#fff7fb;--muted:#eccfdd;
+      --pink:#ff4f8d;--gold:#ffd166;--soft:#bda8ff;--green:#88efbf;--red:#ff8aa8;
+    }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html,body{margin:0;min-height:100%;background:linear-gradient(180deg,var(--bg2),var(--bg));color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+    body{padding:env(safe-area-inset-top) 14px calc(env(safe-area-inset-bottom) + 18px) 14px}
+    .wrap{max-width:760px;margin:0 auto}
+    .hero,.card,.panel,.score,.option{background:var(--card);border:1px solid rgba(255,255,255,.13);border-radius:22px;backdrop-filter:blur(12px);box-shadow:0 10px 28px rgba(0,0,0,.25)}
+    .hero{padding:18px;margin:10px 0 14px}.hero h1{margin:0 0 8px;font-size:1.9rem}.muted{color:var(--muted);line-height:1.45}
+    .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.pill{background:rgba(255,255,255,.1);padding:6px 10px;border-radius:999px;font-size:.85rem}
+    .card{padding:20px;min-height:250px;display:flex;flex-direction:column;justify-content:space-between;margin-bottom:14px}
+    .tag{font-size:.78rem;font-weight:900;letter-spacing:.09em;text-transform:uppercase;color:var(--gold)}
+    .prompt{font-size:1.3rem;line-height:1.45;margin:10px 0 14px;white-space:pre-line}
+    .meta{font-size:.92rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:10px}
+    .panel{padding:16px;margin-bottom:14px}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+    button,select{width:100%;border:0;border-radius:16px;padding:14px 12px;font-size:1rem}
+    button{font-weight:800;cursor:pointer}
+    select{background:rgba(255,255,255,.12);color:#fff} option{color:#000}
+    .primary{background:var(--pink);color:#fff}.secondary{background:rgba(255,255,255,.12);color:#fff}.gold{background:var(--gold);color:#442437}.soft{background:var(--soft);color:#23173c}.good{background:var(--green);color:#123628}.danger{background:var(--red);color:#401222}
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}.score{padding:12px;text-align:center}.score .lab{font-size:.82rem;color:var(--muted)}.score .val{font-size:1.3rem;font-weight:900;margin-top:4px}
+    .timer{font-size:1.8rem;font-weight:900;text-align:center;margin:8px 0 10px}.small{font-size:.9rem;color:var(--muted);line-height:1.4}.footer{font-size:.9rem;color:var(--muted)}
+    .options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+    .option{padding:14px}
+    .option h3{margin:0 0 8px;font-size:1rem;color:var(--gold)}
+    .option p{margin:0;line-height:1.4}
+    .mini{font-size:.85rem;color:var(--muted)}
+    @media (max-width:640px){.row,.row3,.options,.stats{grid-template-columns:1fr 1fr}.stats .score:last-child{grid-column:1/-1}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <section class="hero">
+    <h1>Noche Picante 💘</h1>
+    <div class="muted">Versión más personalizada para <strong>Aurora + Ioseba</strong>: sube poco a poco, mezcla risas con tensión y en cada ronda podéis elegir entre dos caminos. Está pensada para jugar con complicidad, vacile bonito y picante gradual.</div>
+    <div class="pills">
+      <span class="pill">Aurora + Ioseba</span>
+      <span class="pill">A/B en cada turno</span>
+      <span class="pill">Subida gradual</span>
+      <span class="pill">Modo móvil</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <div>
+      <div class="tag" id="tag">Preparados</div>
+      <div class="prompt" id="prompt">Pulsa <strong>Sacar ronda</strong> para empezar. La gracia es ir de menos a más, con espacio para elegir, vacilaros un poco y jugar sin prisas.</div>
+      <div class="meta">
+        <span id="typeLabel">Tipo: —</span>
+        <span id="levelLabel">Nivel: 1 · Calentamiento</span>
+        <span id="turnLabel">Turno: Aurora o Ioseba</span>
+      </div>
+      <div class="options" id="options" style="display:none">
+        <div class="option"><h3>Opción A</h3><p id="optionA"></p></div>
+        <div class="option"><h3>Opción B</h3><p id="optionB"></p></div>
+      </div>
+    </div>
+    <div class="footer" id="footer">Empezad suave. Lo bueno aquí no es correr: es tensar, reírse y dejar que suba solo.</div>
+  </section>
+
+  <section class="panel">
+    <div class="stats">
+      <div class="score"><div class="lab">Ronda</div><div class="val" id="roundStat">0</div></div>
+      <div class="score"><div class="lab">Nivel</div><div class="val" id="levelStat">1</div></div>
+      <div class="score"><div class="lab">Aurora</div><div class="val" id="scoreAurora">0</div></div>
+      <div class="score"><div class="lab">Ioseba</div><div class="val" id="scoreIoseba">0</div></div>
+    </div>
+
+    <div class="row" style="margin-bottom:10px">
+      <select id="mode">
+        <option value="mixto">Sorpresa</option>
+        <option value="pregunta">Preguntas</option>
+        <option value="reto">Retos</option>
+        <option value="confesion">Confesiones</option>
+        <option value="premio">Premios</option>
+      </select>
+      <button class="primary" id="drawBtn">Sacar ronda</button>
+    </div>
+
+    <div class="row3" style="margin-bottom:10px">
+      <button class="secondary" id="upBtn">Subir nivel</button>
+      <button class="gold" id="twistBtn">Giro</button>
+      <button class="soft" id="pointBtn">Dar punto</button>
+    </div>
+
+    <div class="row" style="margin-bottom:10px">
+      <select id="pointTo">
+        <option value="Aurora">Punto para Aurora</option>
+        <option value="Ioseba">Punto para Ioseba</option>
+      </select>
+      <button class="good" id="finalBtn">Final ganador</button>
+    </div>
+
+    <div class="timer" id="timer">00:45</div>
+    <div class="row3" style="margin-bottom:10px">
+      <button class="secondary" data-secs="30">30s</button>
+      <button class="secondary" data-secs="45">45s</button>
+      <button class="secondary" data-secs="90">90s</button>
+    </div>
+    <div class="row" style="margin-bottom:10px">
+      <button class="primary" id="startTimer">▶ Empezar tiempo</button>
+      <button class="secondary" id="resetBtn">Reiniciar</button>
+    </div>
+
+    <button class="danger" id="safeBtn">Pausa / bajar intensidad</button>
+    <p class="small" style="margin-top:12px">Podéis añadirlo a iPhone desde Safari con <strong>Compartir → Añadir a pantalla de inicio</strong>. Consejo bueno: empezad en modo sorpresa y no subáis de nivel hasta que os apetezca de verdad.</p>
+  </section>
+</div>
+<script>
+const decks={
+  pregunta:{
+    1:[
+      {prompt:'Aurora: ¿qué gesto de Ioseba te gana incluso cuando intentas hacerte la dura?',a:'Se lo dices mirándole a los ojos.',b:'Solo se lo susurras al oído.'},
+      {prompt:'Ioseba: ¿qué detalle de Aurora te parece más irresistible cuando está tranquila?',a:'Lo dices con tono dulce.',b:'Lo conviertes en mini piropo travieso.'},
+      {prompt:'Los dos: recordad un momento vuestro que os hizo reíros mucho.',a:'Contáis la versión bonita.',b:'Contáis la versión más traviesa.'},
+      {prompt:'Aurora e Ioseba: decid quién de los dos sabe provocar mejor cuando se hace el inocente.',a:'Lo votáis y el ganador sonríe con superioridad.',b:'El “ganador” tiene que demostrarlo 15 segundos.'}
+    ],
+    2:[
+      {prompt:'Aurora: ¿qué te pone más nerviosa de él: la mirada, la paciencia o cuando sabe que va ganando?',a:'Eliges una sola y explicas por qué.',b:'No lo explicas: se lo demuestras con un gesto.'},
+      {prompt:'Ioseba: di una manera suave pero peligrosa de provocar a Aurora sin tocarla aún.',a:'La dices en voz normal.',b:'La dices muy despacio al oído.'},
+      {prompt:'Los dos: decid cuál es vuestra forma favorita de crear tensión.',a:'Cuenta atrás.',b:'Silencio + mirada.'},
+      {prompt:'Aurora: elige qué desarma más de Ioseba cuando se pone juguetón.',a:'Su voz.',b:'Su manera de esperar aposta.'}
+    ],
+    3:[
+      {prompt:'Aurora: termina esta frase: “Si sigues así, igual te dejo que…”',a:'Lo completas suave.',b:'Lo completas con maldad juguetona.'},
+      {prompt:'Ioseba: termina esta frase: “Esta noche contigo me apetece…”',a:'Versión romántica.',b:'Versión claramente picante.'},
+      {prompt:'Los dos: decid qué os pone más en este punto.',a:'Que mande uno.',b:'Ir improvisando y tentar al otro.'},
+      {prompt:'Ioseba: di qué tipo de mirada de Aurora te hace pensar “uy, hoy voy listo”.',a:'La describes con humor.',b:'La describes como si fuera una amenaza preciosa.'}
+    ],
+    4:[
+      {prompt:'Aurora: di un deseo de esta noche que normalmente no dirías tan rápido.',a:'Lo dejas en insinuación.',b:'Lo dices claro y sin rodeos.'},
+      {prompt:'Ioseba: confiesa qué momento quieres alargar aposta para desesperar un poco a Aurora.',a:'Lo cuentas.',b:'Lo ejecutas 20 segundos.'},
+      {prompt:'Los dos: decid el final que más os tienta.',a:'Lento y cruel.',b:'Directo y valiente.'},
+      {prompt:'Aurora e Ioseba: elegid quién lleva más peligro acumulado esta noche.',a:'El “peligroso” manda la siguiente decisión.',b:'El “peligroso” tiene que contenerse 20 segundos más.'}
+    ]
+  },
+  reto:{
+    1:[
+      {prompt:'Mirad al otro 20 segundos. Quien se ría pierde.',a:'El que pierde improvisa un piropo.',b:'El que pierde da un beso suave.'},
+      {prompt:'Solo podéis tocaros las manos durante 45 segundos.',a:'Sin hablar.',b:'Diciendo una tontería para hacer caer al otro.'},
+      {prompt:'Uno se acerca despacio y el otro no puede retroceder.',a:'Hasta rozar la frente.',b:'Hasta quedarse a un suspiro.'},
+      {prompt:'Reto de vacile: uno presume y el otro tiene que aguantar la risa.',a:'Con pose seria.',b:'Con una frase provocadora al final.'}
+    ],
+    2:[
+      {prompt:'Aurora pone una norma para los próximos 2 minutos.',a:'Norma tierna.',b:'Norma provocadora.'},
+      {prompt:'Ioseba hace una cuenta atrás del 10 al 1 acercándose muy despacio.',a:'Sin tocar.',b:'Rozando justo lo suficiente.'},
+      {prompt:'Elegid una canción y jugad toda la canción en modo lento.',a:'Con sonrisas.',b:'Con cara seria para meter tensión.'},
+      {prompt:'Aurora pone una mini condición y Ioseba decide si la acepta sin negociar.',a:'La acepta y la cumple ya.',b:'La acepta, pero luego pide revancha.'}
+    ],
+    3:[
+      {prompt:'Uno dirige durante 1 minuto solo con la voz.',a:'Órdenes suaves.',b:'Órdenes juguetonas con premio o castigo.'},
+      {prompt:'Acercaos y provocad 30 segundos sin resolver nada.',a:'Solo mirada.',b:'Mirada + roce mínimo.'},
+      {prompt:'Uno manda una postura o escena breve y el otro acepta o mejora.',a:'Aceptar tal cual.',b:'Mejorarla y subirla un punto.'},
+      {prompt:'Ronda de autocontrol: tenéis que acercaros mucho y esperar 10 segundos más de lo que os pide el cuerpo.',a:'Sin tocar.',b:'Tocando solo lo justo.'}
+    ],
+    4:[
+      {prompt:'El que vaya perdiendo se arriesga a un reto final.',a:'Reto elegido por el ganador.',b:'Reto sacado al azar y sin cambios.'},
+      {prompt:'Tenéis 45 segundos para desesperar al otro sin cerrar la jugada.',a:'Solo con voz.',b:'Con voz y contacto permitido.'},
+      {prompt:'Elegid un mini duelo final.',a:'Quien aguante más la tensión manda.',b:'Quien se ría primero obedece.'},
+      {prompt:'Última trampa: el que parezca más tranquilo tiene que demostrar que no está mintiendo.',a:'Con confesión.',b:'Con reto.'}
+    ]
+  },
+  confesion:{
+    1:[
+      {prompt:'Confiesa una cosa mona que te guste del otro.',a:'La dices seria.',b:'La dices con toque travieso.'},
+      {prompt:'Confiesa qué momento del día te gusta más compartir juntos.',a:'Versión tierna.',b:'Versión con segunda intención.'},
+      {prompt:'Confiesa qué tontería del otro te hace gracia incluso cuando quieres hacerte el serio.',a:'La cuentas bonita.',b:'La cuentas riéndote del otro con cariño.'}
+    ],
+    2:[
+      {prompt:'Confiesa qué tipo de provocación te funciona más.',a:'Cuando es inesperada.',b:'Cuando se cocina despacio.'},
+      {prompt:'Confiesa un sitio donde un beso bien dado te desarma.',a:'Lo dices.',b:'Solo lo señalas.'},
+      {prompt:'Confiesa qué parte del juego te gusta más: la risa o la tensión previa.',a:'Risa.',b:'Tensión.'}
+    ],
+    3:[
+      {prompt:'Confiesa qué frase del otro te enciende más de la cuenta.',a:'La repites tal cual.',b:'Pides que te la digan ahora.'},
+      {prompt:'Confiesa algo que te gustaría repetir de otra noche buena vuestra.',a:'Lo dejas caer.',b:'Pides revivirlo hoy.'},
+      {prompt:'Confiesa qué frase te gustaría oír del otro justo antes de subir otro nivel.',a:'La insinúas.',b:'Pides que te la digan.'}
+    ],
+    4:[
+      {prompt:'Confiesa una fantasía suave-realista para esta noche.',a:'Se queda en idea.',b:'Se convierte en propuesta.'},
+      {prompt:'Confiesa qué te gustaría que el otro hiciera sin tener que pedirlo más.',a:'Pista sutil.',b:'Petición directa.'},
+      {prompt:'Confiesa qué os hace más vosotros en una noche así.',a:'La complicidad.',b:'La mezcla de risa y peligro.'}
+    ]
+  },
+  premio:{
+    1:[
+      {prompt:'Premio o castigo ligero.',a:'Elegir la próxima ronda.',b:'Pedir una confesión pequeña.'},
+      {prompt:'Mini ventaja.',a:'Saltar un reto.',b:'Cambiarlo por uno más divertido.'}
+    ],
+    2:[
+      {prompt:'Premio con mando.',a:'Mandar 1 minuto.',b:'Poner una norma traviesa.'},
+      {prompt:'Castigo juguetón.',a:'Aceptar una orden suave.',b:'Revelar una idea que tenías guardada.'}
+    ],
+    3:[
+      {prompt:'Premio serio.',a:'Decidir el ritmo de la siguiente ronda.',b:'Elegir quién provoca primero.'},
+      {prompt:'Castigo serio.',a:'Ceder el control 1 minuto.',b:'Aceptar la opción B de la próxima ronda.'}
+    ],
+    4:[
+      {prompt:'Premio final.',a:'Diseñar el cierre juntos.',b:'Que uno mande y el otro complete.'},
+      {prompt:'Último riesgo.',a:'Subir una confesión.',b:'Subir un reto.'}
+    ]
+  },
+  twist:[
+    'Giro: la siguiente ronda la elige quien parezca más peligroso ahora mismo.',
+    'Giro: durante 1 minuto solo se puede hablar al oído.',
+    'Giro: el próximo reto debe hacerse muy despacio.',
+    'Giro: quien saque sonrisa al otro gana un punto extra.',
+    'Giro: durante la siguiente ronda, Aurora o Ioseba decide quién empieza sin discusión.'
+  ],
+  safe:[
+    'Pausa bonita: bajad un nivel, respirad y cambiad a pregunta o confesión.',
+    'Pausa suave: 30 segundos de abrazo y luego decidís si seguís o no.',
+    'Pausa limpia: se anula la ronda actual y elige Aurora o Ioseba cómo reiniciar.',
+    'Pausa con cariño: abrazo de 20 segundos y vuelta al nivel que os haga gracia.'
+  ]
+};
+let level=1,round=0,scoreAurora=0,scoreIoseba=0,timerSeconds=45,timerId=null,lastType='—';
+const levelNames={1:'Calentamiento',2:'Tensión',3:'Picante',4:'Bomba'};
+const levelText={1:'Empezad suave. Lo bueno aquí no es correr: es tensar, reírse y dejar que suba solo.',2:'Aquí ya empieza la electricidad buena.',3:'Ahora sí: más intención, más pausa y menos inocencia.',4:'Último nivel: solo si los dos queréis seguir jugando fuerte.'};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function chooseType(mode){if(mode!=='mixto')return mode;const r=Math.random();if(r<.3)return 'pregunta';if(r<.58)return 'reto';if(r<.8)return 'confesion';return 'premio';}
+function typeName(t){return({pregunta:'Pregunta',reto:'Reto',confesion:'Confesión',premio:'Premio',twist:'Giro',safe:'Pausa'})[t]||'—';}
+function leader(){if(scoreAurora===scoreIoseba)return 'Empate';return scoreAurora>scoreIoseba?'Aurora':'Ioseba';}
+function updateMeta(type='—'){document.getElementById('typeLabel').textContent='Tipo: '+type;document.getElementById('levelLabel').textContent='Nivel: '+level+' · '+levelNames[level];document.getElementById('levelStat').textContent=level;document.getElementById('roundStat').textContent=round;document.getElementById('scoreAurora').textContent=scoreAurora;document.getElementById('scoreIoseba').textContent=scoreIoseba;document.getElementById('turnLabel').textContent='Turno: Aurora o Ioseba';document.getElementById('footer').textContent=levelText[level];}
+function showOptions(a,b){const box=document.getElementById('options');document.getElementById('optionA').textContent=a;document.getElementById('optionB').textContent=b;box.style.display='grid';}
+function hideOptions(){document.getElementById('options').style.display='none';}
+function draw(){const type=chooseType(document.getElementById('mode').value);const card=pick(decks[type][level]);document.getElementById('tag').textContent=typeName(type);document.getElementById('prompt').textContent=card.prompt;showOptions(card.a,card.b);round++;lastType=typeName(type);updateMeta(lastType);}
+function up(){level=Math.min(4,level+1);updateMeta(lastType);}
+function twist(){document.getElementById('tag').textContent='Giro';document.getElementById('prompt').textContent=pick(decks.twist);hideOptions();lastType='Giro';updateMeta('Giro');}
+function point(){const who=document.getElementById('pointTo').value;if(who==='Aurora')scoreAurora++;else scoreIoseba++;updateMeta(lastType);}
+function finalWinner(){document.getElementById('tag').textContent='Final ganador';document.getElementById('prompt').textContent=leader()==='Empate'?'Empate técnico. Elegid final juntos 😏':'Va mandando '+leader()+'. Le toca decidir el cierre.';showOptions('Cerrar en versión lenta y bonita.','Cerrar en versión valiente y más picante.');lastType='Final ganador';updateMeta('Final ganador');}
+function safeMode(){level=Math.max(1,level-1);document.getElementById('tag').textContent='Pausa';document.getElementById('prompt').textContent=pick(decks.safe);hideOptions();lastType='Pausa';updateMeta('Pausa');}
+function renderTimer(){const m=String(Math.floor(timerSeconds/60)).padStart(2,'0');const s=String(timerSeconds%60).padStart(2,'0');document.getElementById('timer').textContent=`${m}:${s}`;}
+function startTimer(){clearInterval(timerId);timerId=setInterval(()=>{timerSeconds--;renderTimer();if(timerSeconds<=0){clearInterval(timerId);timerId=null;document.getElementById('tag').textContent='Tiempo';document.getElementById('prompt').textContent='Se acabó el tiempo. O subís nivel, o elegís A/B sin pensar demasiado.';hideOptions();}},1000);}
+function resetAll(){level=1;round=0;scoreAurora=0;scoreIoseba=0;timerSeconds=45;lastType='—';clearInterval(timerId);timerId=null;renderTimer();document.getElementById('tag').textContent='Preparados';document.getElementById('prompt').innerHTML='Pulsa <strong>Sacar ronda</strong> para empezar. La gracia es ir de menos a más, con espacio para elegir y jugar sin prisas.';hideOptions();updateMeta('—');}
+document.getElementById('drawBtn').addEventListener('click',draw);document.getElementById('upBtn').addEventListener('click',up);document.getElementById('twistBtn').addEventListener('click',twist);document.getElementById('pointBtn').addEventListener('click',point);document.getElementById('finalBtn').addEventListener('click',finalWinner);document.getElementById('startTimer').addEventListener('click',startTimer);document.getElementById('resetBtn').addEventListener('click',resetAll);document.getElementById('safeBtn').addEventListener('click',safeMode);document.querySelectorAll('[data-secs]').forEach(b=>b.addEventListener('click',e=>{timerSeconds=Number(e.target.dataset.secs);clearInterval(timerId);timerId=null;renderTimer();}));updateMeta('—');
+</script>
+</body>
+</html>
