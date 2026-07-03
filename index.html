@@ -16,10 +16,9 @@
     html,body{margin:0;min-height:100%;background:linear-gradient(180deg,var(--bg2),var(--bg));color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
     body{padding:env(safe-area-inset-top) 14px calc(env(safe-area-inset-bottom) + 18px) 14px}
     .wrap{max-width:760px;margin:0 auto}
-    .hero,.card,.panel,.score,.option{background:var(--card);border:1px solid rgba(255,255,255,.13);border-radius:22px;backdrop-filter:blur(12px);box-shadow:0 10px 28px rgba(0,0,0,.25)}
-    .hero{padding:18px;margin:10px 0 14px}.hero h1{margin:0 0 8px;font-size:1.9rem}.muted{color:var(--muted);line-height:1.45}
-    .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.pill{background:rgba(255,255,255,.1);padding:6px 10px;border-radius:999px;font-size:.85rem}
-    .card{padding:20px;min-height:250px;display:flex;flex-direction:column;justify-content:space-between;margin-bottom:14px}
+    .topline,.card,.panel,.score,.option{background:var(--card);border:1px solid rgba(255,255,255,.13);border-radius:22px;backdrop-filter:blur(12px);box-shadow:0 10px 28px rgba(0,0,0,.25)}
+    .topline{padding:10px 14px;margin:10px 0 12px;text-align:center;font-size:.92rem;color:var(--muted)}
+    .card{padding:18px;min-height:210px;display:flex;flex-direction:column;justify-content:space-between;margin-bottom:12px}
     .tag{font-size:.78rem;font-weight:900;letter-spacing:.09em;text-transform:uppercase;color:var(--gold)}
     .prompt{font-size:1.3rem;line-height:1.45;margin:10px 0 14px;white-space:pre-line}
     .meta{font-size:.92rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:10px}
@@ -41,32 +40,22 @@
 </head>
 <body>
 <div class="wrap">
-  <section class="hero">
-    <h1>Noche Picante 💘</h1>
-    <div class="muted">Versión más personalizada para <strong>Aurora + Ioseba</strong>: sube poco a poco, mezcla risas con tensión y en cada ronda podéis elegir entre dos caminos. Está pensada para jugar con complicidad, vacile bonito y picante gradual.</div>
-    <div class="pills">
-      <span class="pill">Aurora + Ioseba</span>
-      <span class="pill">A/B en cada turno</span>
-      <span class="pill">Subida gradual</span>
-      <span class="pill">Modo móvil</span>
-    </div>
-  </section>
+  <section class="topline">Saca ronda, elige A/B y subid solo cuando os apetezca.</section>
 
   <section class="card">
     <div>
       <div class="tag" id="tag">Preparados</div>
-      <div class="prompt" id="prompt">Pulsa <strong>Sacar ronda</strong> para empezar. La gracia es ir de menos a más, con espacio para elegir, vacilaros un poco y jugar sin prisas.</div>
+      <div class="prompt" id="prompt">Pulsa <strong>Sacar ronda</strong>.</div>
       <div class="meta">
-        <span id="typeLabel">Tipo: —</span>
-        <span id="levelLabel">Nivel: 1 · Calentamiento</span>
-        <span id="turnLabel">Turno: Aurora o Ioseba</span>
+        <span id="typeLabel">—</span>
+        <span id="levelLabel">Nivel 1</span>
       </div>
       <div class="options" id="options" style="display:none">
         <div class="option"><h3>Opción A</h3><p id="optionA"></p></div>
         <div class="option"><h3>Opción B</h3><p id="optionB"></p></div>
       </div>
     </div>
-    <div class="footer" id="footer">Empezad suave. Lo bueno aquí no es correr: es tensar, reírse y dejar que suba solo.</div>
+    <div class="footer" id="footer">De menos a más.</div>
   </section>
 
   <section class="panel">
@@ -113,8 +102,8 @@
       <button class="secondary" id="resetBtn">Reiniciar</button>
     </div>
 
-    <button class="danger" id="safeBtn">Pausa / bajar intensidad</button>
-    <p class="small" style="margin-top:12px">Podéis añadirlo a iPhone desde Safari con <strong>Compartir → Añadir a pantalla de inicio</strong>. Consejo bueno: empezad en modo sorpresa y no subáis de nivel hasta que os apetezca de verdad.</p>
+    <button class="danger" id="safeBtn">Pausa</button>
+    <p class="small" style="margin-top:12px">Empieza en sorpresa y sube cuando os lo pida el cuerpo.</p>
   </section>
 </div>
 <script>
@@ -227,12 +216,12 @@ const decks={
 };
 let level=1,round=0,scoreAurora=0,scoreIoseba=0,timerSeconds=45,timerId=null,lastType='—';
 const levelNames={1:'Calentamiento',2:'Tensión',3:'Picante',4:'Bomba'};
-const levelText={1:'Empezad suave. Lo bueno aquí no es correr: es tensar, reírse y dejar que suba solo.',2:'Aquí ya empieza la electricidad buena.',3:'Ahora sí: más intención, más pausa y menos inocencia.',4:'Último nivel: solo si los dos queréis seguir jugando fuerte.'};
+const levelText={1:'De menos a más.',2:'Sube un poco.',3:'Ya hay tensión.',4:'Último nivel.'};
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 function chooseType(mode){if(mode!=='mixto')return mode;const r=Math.random();if(r<.3)return 'pregunta';if(r<.58)return 'reto';if(r<.8)return 'confesion';return 'premio';}
 function typeName(t){return({pregunta:'Pregunta',reto:'Reto',confesion:'Confesión',premio:'Premio',twist:'Giro',safe:'Pausa'})[t]||'—';}
 function leader(){if(scoreAurora===scoreIoseba)return 'Empate';return scoreAurora>scoreIoseba?'Aurora':'Ioseba';}
-function updateMeta(type='—'){document.getElementById('typeLabel').textContent='Tipo: '+type;document.getElementById('levelLabel').textContent='Nivel: '+level+' · '+levelNames[level];document.getElementById('levelStat').textContent=level;document.getElementById('roundStat').textContent=round;document.getElementById('scoreAurora').textContent=scoreAurora;document.getElementById('scoreIoseba').textContent=scoreIoseba;document.getElementById('turnLabel').textContent='Turno: Aurora o Ioseba';document.getElementById('footer').textContent=levelText[level];}
+function updateMeta(type='—'){document.getElementById('typeLabel').textContent=type;document.getElementById('levelLabel').textContent='Nivel '+level;document.getElementById('levelStat').textContent=level;document.getElementById('roundStat').textContent=round;document.getElementById('scoreAurora').textContent=scoreAurora;document.getElementById('scoreIoseba').textContent=scoreIoseba;document.getElementById('footer').textContent=levelText[level];}
 function showOptions(a,b){const box=document.getElementById('options');document.getElementById('optionA').textContent=a;document.getElementById('optionB').textContent=b;box.style.display='grid';}
 function hideOptions(){document.getElementById('options').style.display='none';}
 function draw(){const type=chooseType(document.getElementById('mode').value);const card=pick(decks[type][level]);document.getElementById('tag').textContent=typeName(type);document.getElementById('prompt').textContent=card.prompt;showOptions(card.a,card.b);round++;lastType=typeName(type);updateMeta(lastType);}
@@ -243,7 +232,7 @@ function finalWinner(){document.getElementById('tag').textContent='Final ganador
 function safeMode(){level=Math.max(1,level-1);document.getElementById('tag').textContent='Pausa';document.getElementById('prompt').textContent=pick(decks.safe);hideOptions();lastType='Pausa';updateMeta('Pausa');}
 function renderTimer(){const m=String(Math.floor(timerSeconds/60)).padStart(2,'0');const s=String(timerSeconds%60).padStart(2,'0');document.getElementById('timer').textContent=`${m}:${s}`;}
 function startTimer(){clearInterval(timerId);timerId=setInterval(()=>{timerSeconds--;renderTimer();if(timerSeconds<=0){clearInterval(timerId);timerId=null;document.getElementById('tag').textContent='Tiempo';document.getElementById('prompt').textContent='Se acabó el tiempo. O subís nivel, o elegís A/B sin pensar demasiado.';hideOptions();}},1000);}
-function resetAll(){level=1;round=0;scoreAurora=0;scoreIoseba=0;timerSeconds=45;lastType='—';clearInterval(timerId);timerId=null;renderTimer();document.getElementById('tag').textContent='Preparados';document.getElementById('prompt').innerHTML='Pulsa <strong>Sacar ronda</strong> para empezar. La gracia es ir de menos a más, con espacio para elegir y jugar sin prisas.';hideOptions();updateMeta('—');}
+function resetAll(){level=1;round=0;scoreAurora=0;scoreIoseba=0;timerSeconds=45;lastType='—';clearInterval(timerId);timerId=null;renderTimer();document.getElementById('tag').textContent='Preparados';document.getElementById('prompt').innerHTML='Pulsa <strong>Sacar ronda</strong>.';hideOptions();updateMeta('—');}
 document.getElementById('drawBtn').addEventListener('click',draw);document.getElementById('upBtn').addEventListener('click',up);document.getElementById('twistBtn').addEventListener('click',twist);document.getElementById('pointBtn').addEventListener('click',point);document.getElementById('finalBtn').addEventListener('click',finalWinner);document.getElementById('startTimer').addEventListener('click',startTimer);document.getElementById('resetBtn').addEventListener('click',resetAll);document.getElementById('safeBtn').addEventListener('click',safeMode);document.querySelectorAll('[data-secs]').forEach(b=>b.addEventListener('click',e=>{timerSeconds=Number(e.target.dataset.secs);clearInterval(timerId);timerId=null;renderTimer();}));updateMeta('—');
 </script>
 </body>
